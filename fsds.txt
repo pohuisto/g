@@ -1,5 +1,5 @@
 print("loading cooked")
-print("----------------------------------e")
+print("----------------------------------")
 
 if game:GetService("ReplicatedStorage"):GetAttribute("__FSDS_UI_CREATED") then
     return
@@ -37,7 +37,7 @@ local SaveManager = loadstring(fetchWithRetry("https://raw.githubusercontent.com
 local InterfaceManager = loadstring(fetchWithRetry("https://raw.githubusercontent.com/1dontgiveaf/Fluent-Renewed/refs/heads/main/Addons/InterfaceManager.luau"))()
 
 local Window = Library:CreateWindow{
-    Title = "datebayow", SubTitle = "", TabWidth = 160,
+    Title = "datebayoaura", SubTitle = "", TabWidth = 160,
     Size = UDim2.fromOffset(830, 525), Resize = true, MinSize = Vector2.new(470, 380),
     Acrylic = true, Theme = "Dark", MinimizeKey = Enum.KeyCode.LeftControl
 }
@@ -165,11 +165,14 @@ Tabs.Map:AddSection("Map Cleanup")
 -- Toggle 1: Auto Delete Shipwrecks & Meteors (instant ChildAdded hooks + initial sweep)
 do
     local smConns = {}
-    local smExactFolders = { "MeteorParts", "Meteors", "ShipwreckParts" }
+    local smExactFolders = { "MeteorParts", "Meteors", "ShipwreckParts", "Shipwrecks" }
 
     local function isMeteorOrShipwreck(obj)
         local n = string.lower(obj.Name)
-        return n:find("meteor", 1, true) ~= nil or n:find("shipwreck", 1, true) ~= nil
+        return n:find("meteor", 1, true) ~= nil
+            or n:find("shipwreck", 1, true) ~= nil
+            or n:find("treasure chest", 1, true) ~= nil
+            or n:find("sailboat", 1, true) ~= nil
     end
 
     local function destroyDeferred(obj)
@@ -199,6 +202,13 @@ do
                 destroyDeferred(child)
             end
         end))
+        -- Also watch DescendantAdded when clearing an entire folder (filterFn == nil)
+        -- in case nested sub-models/parts spawn inside ShipwreckParts/Shipwrecks/Meteors
+        if not filterFn then
+            table.insert(smConns, folder.DescendantAdded:Connect(function(desc)
+                destroyDeferred(desc)
+            end))
+        end
     end
 
     local function startShipwreckMeteorCleanup()
@@ -207,7 +217,9 @@ do
             attachFolderInstant(workspace:FindFirstChild(folderName), nil)
         end
         attachFolderInstant(workspace:FindFirstChild("Resources"), isMeteorOrShipwreck)
-        -- Watch workspace in case any of those folders are recreated later
+        attachFolderInstant(workspace:FindFirstChild("Deployables"), isMeteorOrShipwreck)
+        attachFolderInstant(workspace:FindFirstChild("Rubble"), isMeteorOrShipwreck)
+        -- Watch workspace in case any of those folders or shipwreck/meteor models spawn directly in workspace
         table.insert(smConns, workspace.ChildAdded:Connect(function(child)
             for _, folderName in ipairs(smExactFolders) do
                 if child.Name == folderName then
@@ -215,8 +227,12 @@ do
                     return
                 end
             end
-            if child.Name == "Resources" then
+            if child.Name == "Resources" or child.Name == "Deployables" or child.Name == "Rubble" then
                 attachFolderInstant(child, isMeteorOrShipwreck)
+                return
+            end
+            if isMeteorOrShipwreck(child) then
+                destroyDeferred(child)
             end
         end))
     end
