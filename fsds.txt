@@ -1,5 +1,5 @@
-print("loading aura")
-print("----------------------------------")
+print("loading cooked")
+print("----------------------------------e")
 
 if game:GetService("ReplicatedStorage"):GetAttribute("__FSDS_UI_CREATED") then
     return
@@ -141,6 +141,7 @@ local function Stroke(color, trans)
 end
 
 local function Tween(obj, t, props, style)
+    if not obj then return end
     local tw = TweenService:Create(obj, TweenInfo.new(t, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props)
     tw:Play()
     return tw
@@ -1276,6 +1277,15 @@ return Library
             if id then Lib.Options[id] = opt end
             return opt
         end
+
+        target.CreateToggle = target.AddToggle
+        target.CreateSlider = target.AddSlider
+        target.CreateDropdown = target.AddDropdown
+        target.CreateInput = target.AddInput
+        target.CreateButton = target.AddButton
+        target.CreateParagraph = target.AddParagraph
+        target.CreateKeybind = target.AddKeybind
+        target.CreateColorpicker = target.AddColorpicker
     end
 
     local nlIcons = NL.Icons or {}
@@ -1340,8 +1350,10 @@ return Library
                 function sec:AddSection(nextTitle)
                     return tab:AddSection(nextTitle)
                 end
+                sec.CreateSection = sec.AddSection
                 return sec
             end
+            tab.CreateSection = tab.AddSection
 
             bindControlMethods(tab, tab, getCurrentGroup)
             table.insert(win.Tabs, tab)
