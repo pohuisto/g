@@ -1,5 +1,5 @@
 print("loading cooked")
-print("----------------------------------e")
+print("----------------------------------brogithubisfuckingass it loads so fucking long like holy shit")
 
 if game:GetService("ReplicatedStorage"):GetAttribute("__FSDS_UI_CREATED") then
     return
