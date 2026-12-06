@@ -1,5 +1,5 @@
 print("loading cooked")
-print("----------------------------------brocomonloadfaterghithduyhdfbf")
+print("----------------------------------e")
 
 if game:GetService("ReplicatedStorage"):GetAttribute("__FSDS_UI_CREATED") then
     return
@@ -177,12 +177,12 @@ local function GetParentGui()
     return LocalPlayer:WaitForChild("PlayerGui")
 end
 
-local Library = { Flags = {}, Icons = Icons, Theme = Theme, ToggleKey = Enum.KeyCode.Insert }
-Library.__index = Library
+local NLLibrary = { Flags = {}, Icons = Icons, Theme = Theme, ToggleKey = Enum.KeyCode.Insert }
+NLLibrary.__index = NLLibrary
 
-function Library:CreateWindow(cfg)
+function NLLibrary:CreateWindow(cfg)
     cfg = cfg or {}
-    local Window = { Tabs = {}, CurrentTab = nil }
+    local NLWindow = { Tabs = {}, CurrentTab = nil }
 
     local gui = New("ScreenGui", {
         Name = "NeverloseUI",
@@ -191,7 +191,7 @@ function Library:CreateWindow(cfg)
         IgnoreGuiInset = true,
         Parent = GetParentGui(),
     })
-    Window.Gui = gui
+    NLWindow.Gui = gui
 
     local blur = New("BlurEffect", { Size = 0, Name = "NeverloseBlur", Parent = Lighting })
     Tween(blur, 0.4, { Size = cfg.Blur or 12 })
@@ -203,7 +203,7 @@ function Library:CreateWindow(cfg)
         BackgroundTransparency = 1,
         Parent = gui,
     })
-    Window.Main = main
+    NLWindow.Main = main
 
     local function Panel(x, y, w, h, ox, oy, ew, eh, alpha)
         local clip = New("Frame", {
@@ -262,7 +262,7 @@ function Library:CreateWindow(cfg)
     saveBtn.MouseLeave:Connect(function() Tween(saveBtn, .15, { BackgroundColor3 = Theme.Button }); saveTxt.TextColor3 = Theme.TextDisabled; saveIcon.ImageColor3 = Theme.TextDisabled end)
     saveBtn.MouseButton1Down:Connect(function() Tween(saveBtn, .1, { BackgroundColor3 = Theme.ButtonActive }) end)
     saveBtn.MouseButton1Up:Connect(function() Tween(saveBtn, .1, { BackgroundColor3 = Theme.ButtonHovered }) end)
-    saveBtn.MouseButton1Click:Connect(function() if cfg.OnSave then cfg.OnSave(Library.Flags) end end)
+    saveBtn.MouseButton1Click:Connect(function() if cfg.OnSave then cfg.OnSave(NLLibrary.Flags) end end)
 
     local subHolder = New("Frame", { Size = UDim2.fromOffset(240, 25), Position = UDim2.fromOffset(300, 20), BackgroundTransparency = 1, Parent = main })
 
@@ -278,7 +278,7 @@ function Library:CreateWindow(cfg)
         Tween(fade, 0.35, { GroupTransparency = 0 })
         Tween(pageHolder, 0.35, { Position = UDim2.fromOffset(185, 76) })
     end
-    Window.Animate = animatePage
+    NLWindow.Animate = animatePage
 
     do
         local dragging, dragStart, startPos
@@ -300,13 +300,13 @@ function Library:CreateWindow(cfg)
     end
 
     UserInputService.InputBegan:Connect(function(input, gp)
-        if not gp and input.KeyCode == Library.ToggleKey then
+        if not gp and input.KeyCode == NLLibrary.ToggleKey then
             main.Visible = not main.Visible
             Tween(blur, 0.3, { Size = main.Visible and (cfg.Blur or 12) or 0 })
         end
     end)
 
-    function Window:AddCategory(name)
+    function NLWindow:AddCategory(name)
         if order > 0 then
             New("Frame", { Size = UDim2.fromOffset(150, 8), BackgroundTransparency = 1, LayoutOrder = nextOrder(), Parent = tabList })
         end
@@ -315,7 +315,7 @@ function Library:CreateWindow(cfg)
         New("UIPadding", { PaddingLeft = UDim.new(0, 10), Parent = t })
     end
 
-    function Window:AddTab(name, icon)
+    function NLWindow:AddTab(name, icon)
         local Tab = { Subtabs = {}, Current = nil }
 
         local btn = New("TextButton", {
@@ -333,18 +333,18 @@ function Library:CreateWindow(cfg)
 
         local function layoutSubs()
             local n = #Tab.Subtabs
-            subBar.Visible = n > 0 and Window.CurrentTab == Tab
+            subBar.Visible = n > 0 and NLWindow.CurrentTab == Tab
             for _, s in ipairs(Tab.Subtabs) do s.Button.Size = UDim2.new(1 / math.max(n, 1), 0, 1, 0) end
         end
 
         function Tab:Select()
-            if Window.CurrentTab == Tab then return end
-            for _, t in ipairs(Window.Tabs) do
+            if NLWindow.CurrentTab == Tab then return end
+            for _, t in ipairs(NLWindow.Tabs) do
                 Tween(t.Button, .3, { BackgroundTransparency = 1 })
                 t.SubBar.Visible = false
                 for _, s in ipairs(t.Subtabs) do s.Page.Visible = false end
             end
-            Window.CurrentTab = Tab
+            NLWindow.CurrentTab = Tab
             Tween(btn, .3, { BackgroundTransparency = 0.5 })
             layoutSubs()
             if Tab.Current then Tab.Current.Page.Visible = true elseif Tab.Subtabs[1] then Tab.Subtabs[1]:Select() end
@@ -415,7 +415,7 @@ function Library:CreateWindow(cfg)
                     n += 1
                     return New("Frame", { Size = UDim2.new(1, 0, 0, h), BackgroundTransparency = 1, LayoutOrder = n, Parent = list })
                 end
-                local function flag(f, v) if f then Library.Flags[f] = v end end
+                local function flag(f, v) if f then NLLibrary.Flags[f] = v end end
 
                 function G:AddCheckbox(o)
                     o = type(o) == "string" and { Name = o } or o
@@ -751,7 +751,7 @@ function Library:CreateWindow(cfg)
 
             table.insert(Tab.Subtabs, Sub)
             layoutSubs()
-            if Window.CurrentTab == Tab and not Tab.Current then Sub:Select() end
+            if NLWindow.CurrentTab == Tab and not Tab.Current then Sub:Select() end
             return Sub
         end
 
@@ -760,20 +760,20 @@ function Library:CreateWindow(cfg)
             return Tab._default:AddGroup(...)
         end
 
-        table.insert(Window.Tabs, Tab)
-        if not Window.CurrentTab then Tab:Select() end
+        table.insert(NLWindow.Tabs, Tab)
+        if not NLWindow.CurrentTab then Tab:Select() end
         return Tab
     end
 
-    function Window:Destroy()
+    function NLWindow:Destroy()
         blur:Destroy()
         gui:Destroy()
     end
 
-    return Window
+    return NLWindow
 end
 
-return Library
+return NLLibrary
     end)()
 
     local HttpService = game:GetService("HttpService")
